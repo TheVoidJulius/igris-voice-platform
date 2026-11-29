@@ -271,12 +271,14 @@ export default function Home() {
       } catch (cause) {
         if (!controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : "The chat request failed.");
-          setMessages((current) => {
-            const last = current.at(-1);
-            if (last?.role === "assistant" && !last.content) return current.slice(0, -1);
-            return current;
-          });
         }
+        // Drop the empty assistant placeholder (also when the user pressed Stop
+        // before the first token); the chat API rejects empty messages.
+        setMessages((current) => {
+          const last = current.at(-1);
+          if (last?.role === "assistant" && !last.content) return current.slice(0, -1);
+          return current;
+        });
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
         setBusy(false);
