@@ -226,7 +226,7 @@ export default function Home() {
           signal: controller.signal,
         });
         if (!response.ok) {
-          const payload = (await response.json()) as { error?: string };
+          const payload = (await response.json().catch(() => ({}))) as { error?: string };
           throw new Error(payload.error || `Chat request failed (${response.status}).`);
         }
         if (!response.body) throw new Error("The server did not return a readable response stream.");
