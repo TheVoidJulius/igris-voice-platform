@@ -272,14 +272,16 @@ export default function Home() {
         if (!controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : "The chat request failed.");
         }
-        // Drop the empty assistant placeholder (also when the user pressed Stop
-        // before the first token); the chat API rejects empty messages.
+      } finally {
+        // Drop an empty assistant placeholder on every exit path (error, Stop
+        // before the first token, or a stream that ended without any tokens);
+        // otherwise it is sent with the next request and the chat API rejects
+        // empty messages, breaking the conversation.
         setMessages((current) => {
           const last = current.at(-1);
           if (last?.role === "assistant" && !last.content) return current.slice(0, -1);
           return current;
         });
-      } finally {
         if (abortRef.current === controller) abortRef.current = null;
         setBusy(false);
       }
